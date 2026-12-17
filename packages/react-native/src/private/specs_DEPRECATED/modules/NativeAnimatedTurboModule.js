@@ -11,7 +11,6 @@
 import type {TurboModule} from '../../../../Libraries/TurboModule/RCTExport';
 import type {UnsafeObject} from '../../../../Libraries/Types/CodegenTypes';
 
-import shouldUseTurboAnimatedModule from '../../../../Libraries/Animated/shouldUseTurboAnimatedModule';
 import * as TurboModuleRegistry from '../../../../Libraries/TurboModule/TurboModuleRegistry';
 
 type EndResult = {finished: boolean, value?: number, offset?: number, ...};
@@ -92,8 +91,8 @@ export interface Spec extends TurboModule {
   ) => void;
 }
 
-const NativeModule: ?Spec = shouldUseTurboAnimatedModule()
-  ? TurboModuleRegistry.get<Spec>('NativeAnimatedTurboModule')
-  : null;
+const NativeModule: ?Spec = TurboModuleRegistry.get<Spec>(
+  'NativeAnimatedTurboModule',
+);
 
 export default NativeModule;

@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * @generated SignedSource<<ee5d7a9bca78949dbec879619e1c66f6>>
+ * @generated SignedSource<<7a3a23c504b1d5f733af8022006f30b7>>
  * @flow strict
  * @noformat
  */
@@ -52,7 +52,6 @@ export type ReactNativeFeatureFlags = Readonly<{
   commonTestFlag: Getter<boolean>,
   commonTestFlagWithoutNativeImplementation: Getter<boolean>,
   cdpInteractionMetricsEnabled: Getter<boolean>,
-  cxxNativeAnimatedEnabled: Getter<boolean>,
   deferPreparedLayoutReactTagsToMountAndroid: Getter<boolean>,
   deferTextInputTruncationIOS: Getter<boolean>,
   disableEarlyViewCommandExecution: Getter<boolean>,
@@ -246,10 +245,6 @@ export const commonTestFlagWithoutNativeImplementation: Getter<boolean> = create
  * Enable emitting of InteractionEntry live metrics to the debugger. Requires `enableBridgelessArchitecture`.
  */
 export const cdpInteractionMetricsEnabled: Getter<boolean> = createNativeFlagGetter('cdpInteractionMetricsEnabled', false);
-/**
- * Use a C++ implementation of Native Animated instead of the platform implementation.
- */
-export const cxxNativeAnimatedEnabled: Getter<boolean> = createNativeFlagGetter('cxxNativeAnimatedEnabled', true);
 /**
  * When enabled, cached PreparedLayout objects are shared across ParagraphShadowNodes without creating new JNI global references for differing React tags; new React tags are attached via a local JNI reference on mount.
  */
