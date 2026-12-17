@@ -5,14 +5,29 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+#include <react/renderer/graphics/Color.h>
 #include <react/renderer/graphics/Transform.h>
 #include <react/renderer/graphics/TransformUtils.h>
+#include <cmath>
 #include <stdexcept>
 #include "AnimatedPropsSerializer.h"
 
 namespace facebook::react {
 
 namespace {
+
+// `colorComponentsFromColor` resolves semantic and appearance-dependent colors
+// on every platform; the scalar channel accessors don't.
+int32_t argbFromColor(const SharedColor& color) {
+  const auto components = colorComponentsFromColor(color);
+  const auto channel = [](float value) {
+    return static_cast<uint32_t>(
+        static_cast<int32_t>(std::round(value * 255.0f)) & 0xff);
+  };
+  return static_cast<int32_t>(
+      (channel(components.alpha) << 24) | (channel(components.red) << 16) |
+      (channel(components.green) << 8) | channel(components.blue));
+}
 
 void packBorderRadiusCorner(
     folly::dynamic& dyn,
@@ -95,14 +110,14 @@ void packBackgroundColor(
     folly::dynamic& dyn,
     const AnimatedPropBase& animatedProp) {
   const auto& backgroundColor = get<SharedColor>(animatedProp);
-  dyn.insert("backgroundColor", static_cast<int32_t>(*backgroundColor));
+  dyn.insert("backgroundColor", argbFromColor(backgroundColor));
 }
 
 void packShadowColor(
     folly::dynamic& dyn,
     const AnimatedPropBase& animatedProp) {
   const auto& shadowColor = get<SharedColor>(animatedProp);
-  dyn.insert("shadowColor", static_cast<int32_t>(*shadowColor));
+  dyn.insert("shadowColor", argbFromColor(shadowColor));
 }
 
 void packShadowOffset(
@@ -132,7 +147,7 @@ void packBorderColorEdge(
     const std::string& propName,
     const std::optional<SharedColor>& colorValue) {
   if (colorValue.has_value() && colorValue.value()) {
-    dyn.insert(propName, static_cast<int32_t>(*colorValue.value()));
+    dyn.insert(propName, argbFromColor(colorValue.value()));
   }
 }
 
@@ -149,7 +164,7 @@ void packBorderColor(
   packBorderColorEdge(dyn, "borderEndColor", borderColors.end);
 
   if (borderColors.all.has_value() && borderColors.all.value()) {
-    dyn.insert("borderColor", static_cast<int32_t>(*borderColors.all.value()));
+    dyn.insert("borderColor", argbFromColor(borderColors.all.value()));
   }
 }
 
@@ -167,7 +182,7 @@ void packFilter(folly::dynamic& dyn, const AnimatedPropBase& animatedProp) {
       shadowObj["offsetX"] = dropShadowParams.offsetX;
       shadowObj["offsetY"] = dropShadowParams.offsetY;
       shadowObj["standardDeviation"] = dropShadowParams.standardDeviation;
-      shadowObj["color"] = static_cast<int32_t>(*dropShadowParams.color);
+      shadowObj["color"] = argbFromColor(dropShadowParams.color);
       filterObj[typeKey] = shadowObj;
     }
     filterArray.push_back(filterObj);
@@ -179,7 +194,7 @@ void packOutlineColor(
     folly::dynamic& dyn,
     const AnimatedPropBase& animatedProp) {
   const auto& outlineColor = get<SharedColor>(animatedProp);
-  dyn.insert("outlineColor", static_cast<int32_t>(*outlineColor));
+  dyn.insert("outlineColor", argbFromColor(outlineColor));
 }
 
 void packOutlineOffset(
@@ -472,7 +487,7 @@ void packBoxShadow(folly::dynamic& dyn, const AnimatedPropBase& animatedProp) {
     shadowObj["spreadDistance"] = shadow.spreadDistance;
     shadowObj["inset"] = shadow.inset;
     if (shadow.color) {
-      shadowObj["color"] = static_cast<int32_t>(*shadow.color);
+      shadowObj["color"] = argbFromColor(shadow.color);
     }
     shadowArray.push_back(shadowObj);
   }
